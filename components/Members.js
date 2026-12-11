@@ -62,7 +62,7 @@ export default function Members({ list }) {
           <form onSubmit={add}>
             <div className="detail-top"><div className="center"><Avatar name={name || '+'} /></div></div>
             <div className="form-group">
-              <label className="frow"><span>Name</span><input autoFocus value={name} onChange={(e) => { setName(e.target.value); setErr(''); }} placeholder="Ali" /></label>
+              <label className="frow"><span>Name</span><input value={name} onChange={(e) => { setName(e.target.value); setErr(''); }} placeholder="Ali" /></label>
               <label className="frow"><span>Joined</span><input type="month" value={joined} onChange={(e) => setJoined(e.target.value || currentMonth())} /></label>
             </div>
             {err && <p className="error">{err}</p>}

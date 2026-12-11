@@ -216,7 +216,7 @@ function EntryForm({ kind, month, people, preset, onDone }) {
     <form onSubmit={submit}>
       <div className="amount-entry">
         <label><span className="cur">AED</span>
-          <input autoFocus type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" value={v.amount}
+          <input type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" value={v.amount}
             style={{ width: `${Math.max(1, String(v.amount).length) + 0.4}ch` }}
             onChange={(e) => set('amount', e.target.value)} aria-label="Amount" /></label>
         <div className="for">{monthLong(month)} {month.slice(0, 4)}</div>

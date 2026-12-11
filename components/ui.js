@@ -64,10 +64,17 @@ export function Sheet({ title, onClose, children }) {
   // Tapping outside does not close it: the sheet dips a little and springs back.
   const tapOutside = () => { if (drag.current || closing) return; setDy(14); setTimeout(() => setDy(0), 140); };
 
+  // Pin the page behind the sheet so iPhone Safari can't shift it when the keyboard opens.
   useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = ''; };
+    const y = window.scrollY;
+    const b = document.body.style;
+    Object.assign(b, { position: 'fixed', top: `-${y}px`, left: '0', right: '0', width: '100%', overflow: 'hidden' });
+    return () => {
+      Object.assign(b, { position: '', top: '', left: '', right: '', width: '', overflow: '' });
+      window.scrollTo(0, y);
+    };
   }, []);
+
 
   const dragging = drag.current && dy !== 0;
   return (
