@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { money, currentMonth, getJSON, send } from '@/lib/client';
-import { Avatar, CountUp, Icon, Sheet } from '@/components/ui';
+import { Avatar, Busy, CountUp, Icon, Sheet } from '@/components/ui';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
@@ -25,6 +25,7 @@ export default function Dashboard({ initialMonth }) {
   const [sheet, setSheet] = useState(null); // 'pick' | 'deposit' | 'expense'
   const [picked, setPicked] = useState(null);
   const [person, setPerson] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     setError('');
@@ -59,7 +60,9 @@ export default function Dashboard({ initialMonth }) {
 
   async function remove(x) {
     if (!confirm('Delete this entry? This cannot be undone.')) return;
-    try { await send(`/api/${x.kind === 'in' ? 'deposits' : 'expenses'}/${x.id}`, 'DELETE'); setPicked(null); load(); } catch (e) { alert(e.message); }
+    setDeleting(true);
+    try { await send(`/api/${x.kind === 'in' ? 'deposits' : 'expenses'}/${x.id}`, 'DELETE'); await load(); setPicked(null); }
+    catch (e) { alert(e.message); } finally { setDeleting(false); }
   }
 
   const used = data && data.totalDeposit ? data.totalSpent / data.totalDeposit : 0;
@@ -173,7 +176,7 @@ export default function Dashboard({ initialMonth }) {
             <div className="kv"><span>{picked.kind === 'in' ? 'Note' : 'Paid'}</span><b>{picked.who}</b></div>
             <div className="kv"><span>Month</span><b>{monthLong(month)}</b></div>
           </div>
-          <div className="btn-row"><button className="btn gray" onClick={() => setPicked(null)}>Done</button><button className="btn red" onClick={() => remove(picked)}>Delete</button></div>
+          <div className="btn-row"><button className="btn gray" onClick={() => setPicked(null)}>Done</button><button className={`btn red ${deleting ? 'loading' : ''}`} disabled={deleting} onClick={() => remove(picked)}><Busy on={deleting} text="Deleting…">Delete</Busy></button></div>
         </Sheet>
       )}
 
@@ -252,7 +255,7 @@ function EntryForm({ kind, month, people, onDone }) {
 
       {err && <p className="error">{err}</p>}
       <div className="btn-row" style={{ gridTemplateColumns: '1fr' }}>
-        <button className="btn blue" disabled={busy}>{busy ? 'Saving…' : isDeposit ? 'Add money' : 'Add expense'}</button>
+        <button className={`btn blue ${busy ? 'loading' : ''}`} disabled={busy}><Busy on={busy} text="Saving…">{isDeposit ? 'Add money' : 'Add expense'}</Busy></button>
       </div>
     </form>
   );

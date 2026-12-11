@@ -36,27 +36,53 @@ export function CountUp({ value, className }) {
   return <div className={className}>{money(Math.round(shown))}</div>;
 }
 
-// iOS-style bottom sheet. Drag the handle down to close.
+// iOS-style bottom sheet. It only closes from the ✕ button or by dragging the top part down.
 export function Sheet({ title, onClose, children }) {
   const [dy, setDy] = useState(0);
-  const startY = useRef(null);
-  const onDown = (e) => { startY.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); };
-  const onMove = (e) => { if (startY.current != null) setDy(Math.max(0, e.clientY - startY.current)); };
-  const onUp = () => { if (dy > 90) onClose(); setDy(0); startY.current = null; };
+  const [closing, setClosing] = useState(false);
+  const drag = useRef(null);
+
+  const close = () => { if (closing) return; setClosing(true); setTimeout(onClose, 300); };
+
+  const onDown = (e) => {
+    if (e.target.closest('button')) return;
+    drag.current = { y: e.clientY, t: performance.now() };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e) => {
+    if (!drag.current) return;
+    const d = e.clientY - drag.current.y;
+    setDy(d > 0 ? d : d / 6); // resist pulling up
+  };
+  const onUp = (e) => {
+    if (!drag.current) return;
+    const d = e.clientY - drag.current.y, speed = d / Math.max(1, performance.now() - drag.current.t);
+    drag.current = null;
+    if (d > 120 || (d > 40 && speed > 0.6)) close(); else setDy(0);
+  };
+  // Tapping outside does not close it: the sheet dips a little and springs back.
+  const tapOutside = () => { if (drag.current || closing) return; setDy(14); setTimeout(() => setDy(0), 140); };
+
   useEffect(() => {
-    const k = (e) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', k);
     document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ''; };
-  }, [onClose]);
+    return () => { document.body.style.overflow = ''; };
+  }, []);
+
+  const dragging = drag.current && dy !== 0;
   return (
     <>
-      <div className="scrim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title} style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}>
-        <div className="grab-zone" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><div className="grab" /></div>
-        <div className="sheet-h"><h3>{title}</h3><button className="close" onClick={onClose} aria-label="Close">✕</button></div>
+      <div className={`scrim ${closing ? 'closing' : ''}`} onClick={tapOutside} style={!closing && dy > 0 ? { opacity: Math.max(0.2, 1 - dy / 400) } : undefined} />
+      <div className={`sheet ${closing ? 'closing' : ''} `} role="dialog" aria-modal="true" aria-label={title}
+        style={dy ? { transform: `translateY(${dy}px)`, transition: dragging ? 'none' : undefined } : undefined}>
+        <div className="sheet-drag" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <div className="grab-zone"><div className="grab" /></div>
+          <div className="sheet-h"><h3>{title}</h3><button className="close" onClick={close} aria-label="Close">✕</button></div>
+        </div>
         {children}
       </div>
     </>
   );
 }
+
+// Button label that swaps to a spinner while something is saving.
+export const Busy = ({ on, text, children }) => (on ? <><span className="spin" aria-hidden="true" />{text}</> : children);

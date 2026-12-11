@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { getJSON, send } from '@/lib/client';
-import { Avatar, Icon, Sheet } from '@/components/ui';
+import { Avatar, Busy, Icon, Sheet } from '@/components/ui';
 
 export default function Members() {
   const [list, setList] = useState(null);
@@ -9,6 +9,7 @@ export default function Members() {
   const [picked, setPicked] = useState(null);
   const [name, setName] = useState('');
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(null); // 'add' | 'toggle' | 'delete'
 
   const load = () => getJSON('/api/members').then(setList).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
@@ -21,14 +22,20 @@ export default function Members() {
   async function add(e) {
     e.preventDefault();
     if (!name.trim()) return setErr('Enter a name');
-    try { await send('/api/members', 'POST', { name }); setName(''); setAdding(false); load(); } catch (e2) { setErr(e2.message); }
+    setBusy('add');
+    try { await send('/api/members', 'POST', { name }); await load(); setName(''); setAdding(false); }
+    catch (e2) { setErr(e2.message); } finally { setBusy(null); }
   }
   async function toggle(m) {
-    try { await send(`/api/members/${m._id}`, 'PATCH', { active: !m.active }); setPicked(null); load(); } catch (e) { alert(e.message); }
+    setBusy('toggle');
+    try { await send(`/api/members/${m._id}`, 'PATCH', { active: !m.active }); await load(); setPicked(null); }
+    catch (e) { alert(e.message); } finally { setBusy(null); }
   }
   async function remove(m) {
     if (!confirm(`Delete ${m.name}? This cannot be undone.`)) return;
-    try { await send(`/api/members/${m._id}`, 'DELETE'); setPicked(null); load(); } catch (e) { alert(e.message); }
+    setBusy('delete');
+    try { await send(`/api/members/${m._id}`, 'DELETE'); await load(); setPicked(null); }
+    catch (e) { alert(e.message); } finally { setBusy(null); }
   }
 
   const active = list ? list.filter((m) => m.active) : [];
@@ -66,7 +73,7 @@ export default function Members() {
             <div className="detail-top"><div style={{ display: 'flex', justifyContent: 'center' }}><Avatar name={name || '+'} /></div></div>
             <div className="form-group"><label className="frow"><span>Name</span><input autoFocus value={name} onChange={(e) => { setName(e.target.value); setErr(''); }} placeholder="Ali" /></label></div>
             {err && <p className="error">{err}</p>}
-            <div className="btn-row" style={{ gridTemplateColumns: '1fr' }}><button className="btn blue">Add person</button></div>
+            <div className="btn-row" style={{ gridTemplateColumns: '1fr' }}><button className={`btn blue ${busy === 'add' ? 'loading' : ''}`} disabled={!!busy}><Busy on={busy === 'add'} text="Adding…">Add person</Busy></button></div>
           </form>
         </Sheet>
       )}
@@ -79,8 +86,10 @@ export default function Members() {
             <div className="when">Away people aren’t counted in the share. Their past records stay.</div>
           </div>
           <div className="btn-row">
-            <button className="btn gray" onClick={() => toggle(picked)}>{picked.active ? 'Mark away' : 'Bring back'}</button>
-            <button className="btn red" onClick={() => remove(picked)}>Delete</button>
+            <button className={`btn gray ${busy === 'toggle' ? 'loading' : ''}`} disabled={!!busy} onClick={() => toggle(picked)}>
+              <Busy on={busy === 'toggle'} text="Saving…">{picked.active ? 'Mark away' : 'Bring back'}</Busy></button>
+            <button className={`btn red ${busy === 'delete' ? 'loading' : ''}`} disabled={!!busy} onClick={() => remove(picked)}>
+              <Busy on={busy === 'delete'} text="Deleting…">Delete</Busy></button>
           </div>
         </Sheet>
       )}

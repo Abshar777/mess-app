@@ -97,6 +97,9 @@ a { color: inherit; text-decoration: none; }
 .btn.gray { background: var(--fill); color: var(--blue); }
 .btn.red { background: var(--red-soft); color: var(--red); }
 .btn:disabled { opacity: .5; }
+.btn.loading, .btn.loading:disabled { opacity: .85; pointer-events: none; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2.2px solid currentColor; border-right-color: transparent; display: inline-block; flex: none; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
 
 /* sheet */
@@ -108,8 +111,6 @@ a { color: inherit; text-decoration: none; }
 .sheet-drag:active { cursor: grabbing; }
 .grab-zone { padding: 8px 0 6px; }
 .sheet.closing { transform: translateY(105%) !important; transition: transform .32s cubic-bezier(.4,0,1,1) !important; }
-.sheet.nudge { animation: nudge .35s var(--spring); }
-@keyframes nudge { 40% { transform: translateY(10px); } }
 .grab { width: 36px; height: 5px; border-radius: 5px; background: #c7c7cc; margin: 0 auto; }
 .sheet-h { display: flex; justify-content: space-between; align-items: center; padding: 6px 0 14px; }
 .sheet-h h3 { font: 700 20px var(--font); margin: 0; }
@@ -171,7 +172,7 @@ a { color: inherit; text-decoration: none; }
 .tab.on svg { transform: translateY(-1px) scale(1.06); }
 
 /* page transitions */
-.page { animation-duration: .55s; animation-timing-function: var(--spring); animation-fill-mode: both; }
+.page { animation-duration: .55s; animation-timing-function: var(--spring); animation-fill-mode: backwards; }
 .page-fade { animation-name: pageFade; }
 .page-fwd { animation-name: pageFwd; }
 .page-back { animation-name: pageBack; }
