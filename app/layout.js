@@ -2,6 +2,7 @@ import './globals.css';
 import Nav from '@/components/Nav';
 import SWRegister from '@/components/SWRegister';
 import InstallHint from '@/components/InstallHint';
+import Intro from '@/components/Intro';
 
 export const metadata = {
   title: 'Mess',
@@ -15,8 +16,13 @@ export const viewport = { themeColor: '#f2f2f7', width: 'device-width', initialS
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Hide the intro before first paint if it was already shown in this launch. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('introSeen'))document.documentElement.setAttribute('data-intro-seen','')}catch(e){}" }} />
+      </head>
       <body>
+        <Intro />
         <main className="shell">{children}</main>
         <InstallHint />
         <Nav />

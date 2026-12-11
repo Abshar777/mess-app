@@ -3,7 +3,7 @@
 // - Pages and data: show the saved copy straight away, update it in the background,
 //   and fall back to it when offline.
 // - Changes (POST/PATCH/DELETE) always go to the network.
-const VERSION = 'mess-v4';
+const VERSION = 'mess-v5';
 const SHELL = ['/', '/members', '/months', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
