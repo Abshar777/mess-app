@@ -1,12 +1,14 @@
 'use client';
 import Link from 'next/link';
+import { useQuery } from '@tanstack/react-query';
 import { RollingNumber } from '@/components/ui';
-import { money } from '@/lib/client';
+import { getJSON, money } from '@/lib/client';
 
 const label = (m) => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' }); };
 const abbr = (m) => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleString('en-GB', { month: 'short' }); };
 
-export default function Months({ list }) {
+export default function Months({ list: initialData }) {
+  const { data: list } = useQuery({ queryKey: ['months'], queryFn: () => getJSON('/api/months'), initialData });
   const byYear = {};
   for (const m of list) (byYear[m.month.slice(0, 4)] ||= []).push(m);
   return (

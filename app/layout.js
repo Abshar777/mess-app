@@ -3,6 +3,7 @@ import Nav from '@/components/Nav';
 import SWRegister from '@/components/SWRegister';
 import InstallHint from '@/components/InstallHint';
 import Intro from '@/components/Intro';
+import Providers from '@/components/Providers';
 
 export const metadata = {
   title: 'Mess',
@@ -23,7 +24,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <Intro />
-        <main className="shell">{children}</main>
+        <main className="shell"><Providers>{children}</Providers></main>
         <InstallHint />
         <Nav />
         <SWRegister />

@@ -12,5 +12,5 @@ export default async function MonthPage({ params }) {
   const { month } = await params;
   if (!MONTH_RE.test(month)) notFound();
   const [data, members] = await Promise.all([getMonth(month), getMembers()]);
-  return <Dashboard month={month} data={data} people={members.filter((m) => m.active)} />;
+  return <Dashboard month={month} data={data} members={members} />;
 }

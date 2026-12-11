@@ -2,7 +2,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { send, shiftMonth } from '@/lib/client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ensurePin, getJSON, send, shiftMonth } from '@/lib/client';
+import { addDeposit, addExpense, bumpMonth, removeEntry } from '@/lib/optimistic';
 import { Avatar, Busy, CountUp, Icon, RollingNumber, Sheet } from '@/components/ui';
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -15,11 +17,60 @@ const dayTitle = (d) => {
   if (x.toDateString() === y.toDateString()) return 'Yesterday';
   return x.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
 };
+// Short names for the pickers: first name, or the full name when two people share a first name.
+const withLabels = (list) => {
+  const first = (n) => n.trim().split(/\s+/)[0];
+  const count = {};
+  for (const p of list) count[first(p.name)] = (count[first(p.name)] || 0) + 1;
+  return list.map((p) => ({ ...p, label: count[first(p.name)] > 1 ? p.name : first(p.name) }));
+};
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
-// Data comes from the server (cached). After a change, router.refresh() pulls the fresh page.
-export default function Dashboard({ month, data, people }) {
+// Server data seeds the query cache. A change shows at once (setQueryData), is saved,
+// rolled back if saving fails, then confirmed by a refetch and a refresh of the cached page.
+export default function Dashboard({ month, data: initialData, members: initialMembers }) {
   const router = useRouter();
+  const qc = useQueryClient();
+  const monthKey = ['month', month];
+  const { data } = useQuery({ queryKey: monthKey, queryFn: () => getJSON(`/api/summary?month=${month}`), initialData });
+  const { data: allMembers } = useQuery({ queryKey: ['members'], queryFn: () => getJSON('/api/members'), initialData: initialMembers });
+  // People still being saved can't be picked yet: they have no real id until the server answers.
+  const people = useMemo(() => withLabels(allMembers.filter((m) => m.active && !m.pending)), [allMembers]);
+
+  const change = useMutation({
+    mutationFn: ({ request }) => request(),
+    onMutate: async ({ update, months }) => {
+      await Promise.all([qc.cancelQueries({ queryKey: monthKey }), qc.cancelQueries({ queryKey: ['months'] })]);
+      const before = { month: qc.getQueryData(monthKey), months: qc.getQueryData(['months']) };
+      qc.setQueryData(monthKey, update);
+      if (months) qc.setQueryData(['months'], (list) => list && months(list));
+      return before;
+    },
+    onError: (err, _vars, before) => {
+      qc.setQueryData(monthKey, before.month);
+      if (before.months) qc.setQueryData(['months'], before.months);
+      alert(`Not saved: ${err.message}`);
+    },
+    onSettled: () => {
+      // Refresh only once the last save in a quick run has finished, so numbers don't jump back.
+      if (qc.isMutating() > 1) return;
+      qc.invalidateQueries({ queryKey: ['month'] });
+      qc.invalidateQueries({ queryKey: ['months'] });
+      router.refresh();
+    },
+  });
+
+  function saveEntry(kind, body) {
+    if (kind === 'deposit') {
+      const name = people.find((p) => p._id === body.member)?.name || 'Member';
+      change.mutate({ update: (d) => addDeposit(d, body, name), months: (l) => bumpMonth(l, month, 'deposited', body.amount),
+        request: () => send('/api/deposits', 'POST', body) });
+    } else {
+      const name = people.find((p) => p._id === body.paidBy)?.name || '';
+      change.mutate({ update: (d) => addExpense(d, body, name), months: (l) => bumpMonth(l, month, 'spent', body.amount),
+        request: () => send('/api/expenses', 'POST', body) });
+    }
+  }
   const [sheet, setSheet] = useState(null); // 'pick' | 'deposit' | 'expense'
   const [preset, setPreset] = useState('');
   const [picked, setPicked] = useState(null);
@@ -52,8 +103,12 @@ export default function Dashboard({ month, data, people }) {
   async function remove(x) {
     if (!confirm('Delete this entry? This cannot be undone.')) return;
     setDeleting(true);
-    try { await send(`/api/${x.kind === 'in' ? 'deposits' : 'expenses'}/${x.id}`, 'DELETE'); router.refresh(); setPicked(null); }
-    catch (e) { alert(e.message); } finally { setDeleting(false); }
+    try { await ensurePin(); } catch (e) { setDeleting(false); return alert(e.message); }
+    setDeleting(false);
+    setPicked(null);
+    change.mutate({ update: (d) => removeEntry(d, x.kind, x.id),
+      months: (l) => bumpMonth(l, month, x.kind === 'in' ? 'deposited' : 'spent', -x.amount),
+      request: () => send(`/api/${x.kind === 'in' ? 'deposits' : 'expenses'}/${x.id}`, 'DELETE') });
   }
 
   const used = data.totalDeposit ? data.totalSpent / data.totalDeposit : 0;
@@ -143,7 +198,7 @@ export default function Dashboard({ month, data, people }) {
       {(sheet === 'deposit' || sheet === 'expense') && (
         <Sheet title={sheet === 'deposit' ? 'Add money' : 'Add expense'} onClose={() => setSheet(null)}>
           <EntryForm kind={sheet} month={month} people={people} preset={preset}
-            onDone={() => { router.refresh(); setSheet(null); }} />
+            onSave={(body) => { setSheet(null); saveEntry(sheet, body); }} />
         </Sheet>
       )}
 
@@ -163,7 +218,7 @@ export default function Dashboard({ month, data, people }) {
           </div>
           <div className="btn-row">
             <button className="btn gray" onClick={() => setPicked(null)}>Done</button>
-            <button className={`btn red ${deleting ? 'loading' : ''}`} disabled={deleting} onClick={() => remove(picked)}><Busy on={deleting} text="Deleting…">Delete</Busy></button>
+            <button className={`btn red ${deleting ? 'loading' : ''}`} disabled={deleting || picked.pending} onClick={() => remove(picked)}><Busy on={deleting} text="Checking…">{picked.pending ? 'Saving…' : 'Delete'}</Busy></button>
           </div>
         </Sheet>
       )}
@@ -188,7 +243,7 @@ export default function Dashboard({ month, data, people }) {
   );
 }
 
-function EntryForm({ kind, month, people, preset, onDone }) {
+function EntryForm({ kind, month, people, preset, onSave }) {
   const isDeposit = kind === 'deposit';
   const [v, setV] = useState({ member: isDeposit ? preset : '', paidBy: '', item: '', amount: '', date: today(), note: '' });
   const [err, setErr] = useState('');
@@ -203,13 +258,10 @@ function EntryForm({ kind, month, people, preset, onDone }) {
     if (isDeposit && !v.member) return setErr('Choose who is paying');
     if (!isDeposit && !v.item.trim()) return setErr('Enter what was bought');
     setBusy(true);
-    try {
-      const body = isDeposit
-        ? { member: v.member, amount, month, date: v.date, note: v.note }
-        : { item: v.item, amount, paidBy: v.paidBy, month, date: v.date };
-      await send(`/api/${isDeposit ? 'deposits' : 'expenses'}`, 'POST', body);
-      onDone();
-    } catch (e2) { setErr(e2.message); setBusy(false); }
+    try { await ensurePin(); } catch (e2) { setErr(e2.message); setBusy(false); return; }
+    onSave(isDeposit
+      ? { member: v.member, amount, month, date: v.date, note: v.note }
+      : { item: v.item.trim(), amount, paidBy: v.paidBy, month, date: v.date });
   }
 
   return (
@@ -231,7 +283,7 @@ function EntryForm({ kind, month, people, preset, onDone }) {
         )}
         {people.map((p) => (
           <button type="button" key={p._id} className={`pp ${v[who] === p._id ? 'on' : ''}`} onClick={() => set(who, p._id)}>
-            <Avatar name={p.name} />{p.name.split(' ')[0]}
+            <Avatar name={p.name} />{p.label}
           </button>
         ))}
         {people.length === 0 && <span className="hint">Add people first on the People tab.</span>}
@@ -245,7 +297,7 @@ function EntryForm({ kind, month, people, preset, onDone }) {
 
       {err && <p className="error">{err}</p>}
       <div className="btn-row one">
-        <button className={`btn blue ${busy ? 'loading' : ''}`} disabled={busy}><Busy on={busy} text="Saving…">{isDeposit ? 'Add money' : 'Add expense'}</Busy></button>
+        <button className={`btn blue ${busy ? 'loading' : ''}`} disabled={busy}><Busy on={busy} text="Checking PIN…">{isDeposit ? 'Add money' : 'Add expense'}</Busy></button>
       </div>
     </form>
   );

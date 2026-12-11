@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
     "mongoose": "^8.24.13",
     "next": "^15.5.29",
     "react": "^19.3.1",

@@ -8,5 +8,5 @@ export const revalidate = 3600;
 export default async function Home() {
   const month = currentMonth();
   const [data, members] = await Promise.all([getMonth(month), getMembers()]);
-  return <Dashboard month={month} data={data} people={members.filter((m) => m.active)} />;
+  return <Dashboard month={month} data={data} members={members} />;
 }
