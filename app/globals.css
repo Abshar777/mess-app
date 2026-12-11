@@ -213,20 +213,27 @@ html[data-intro-seen] .intro { display: none; }
   transition: clip-path .85s cubic-bezier(.7,0,.2,1), opacity .5s ease .4s; clip-path: inset(0 0 0 0 round 0); }
 .intro.leaving { clip-path: inset(0 0 100% 0 round 0 0 48px 48px); }
 .intro .food { position: absolute; left: 0; top: 0; width: 72px; height: auto; cursor: grab; touch-action: none; will-change: transform;
-  filter: blur(var(--blur, 0)) drop-shadow(0 14px 18px rgba(0,30,80,.35)); }
-.intro .food.grab { cursor: grabbing; filter: drop-shadow(0 26px 26px rgba(0,30,80,.45)); z-index: 20 !important; }
+  filter: drop-shadow(0 3px 4px rgba(0,25,70,.28)) drop-shadow(0 16px 22px rgba(0,25,70,.3)); transition: filter .25s ease; }
+.intro .food.grab { cursor: grabbing; z-index: 20 !important;
+  filter: brightness(1.08) saturate(1.1) drop-shadow(0 6px 8px rgba(0,25,70,.25)) drop-shadow(0 30px 32px rgba(0,25,70,.4)); }
 .intro .food { animation: foodIn .9s cubic-bezier(.34,1.56,.64,1) both; animation-delay: var(--d); }
 @keyframes foodIn { from { opacity: 0; scale: .2; } }
 .intro.leaving .food { transition: opacity .4s ease, scale .6s ease; opacity: 0; scale: 1.6; }
 .intro-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; z-index: 15; }
 .intro-word { width: min(86vw, 520px); overflow: visible; }
-.intro-word text { font: 800 150px/1 var(--round); letter-spacing: -.04em; fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 2.5px; stroke-linejoin: round;
-  stroke-dasharray: 900; stroke-dashoffset: 900; paint-order: stroke;
-  animation: draw 1.5s cubic-bezier(.65,0,.35,1) .2s forwards, fillIn .6s ease 1.4s forwards, pop .7s cubic-bezier(.34,1.56,.64,1) 1.45s both; transform-origin: center; transform-box: fill-box; }
-@keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes fillIn { to { fill-opacity: 1; stroke-width: 0; } }
+.intro-word path { fill: none; stroke: #fff; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 2px 3px rgba(0,30,90,.35)) drop-shadow(0 8px 18px rgba(0,30,90,.3));
+  animation: write 2.1s .25s forwards, pop .7s cubic-bezier(.34,1.56,.64,1) 2.3s both; transform-origin: center; transform-box: fill-box; }
+/* Uneven pace like a real hand: slower into loops, quicker on joins. */
+@keyframes write {
+  0%   { stroke-dashoffset: 1; animation-timing-function: cubic-bezier(.5,0,.6,1); }
+  32%  { stroke-dashoffset: .6; animation-timing-function: cubic-bezier(.4,0,.6,1); }
+  55%  { stroke-dashoffset: .4; animation-timing-function: cubic-bezier(.4,0,.6,1); }
+  78%  { stroke-dashoffset: .18; animation-timing-function: cubic-bezier(.3,0,.2,1); }
+  100% { stroke-dashoffset: 0; }
+}
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
-.intro-tag { margin: 4px 0 0; font: 500 17px var(--font); opacity: 0; animation: rise .7s var(--spring) 1.7s forwards; letter-spacing: -.01em; }
+.intro-tag { margin: 4px 0 0; font: 500 17px var(--font); opacity: 0; animation: rise .7s var(--spring) 2.3s forwards; letter-spacing: -.01em; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: .85; transform: none; } }
 .intro.leaving .intro-center { transition: transform .7s cubic-bezier(.7,0,.2,1), opacity .4s; transform: translateY(-40px) scale(.92); opacity: 0; }
 .intro-start { position: absolute; left: 50%; bottom: calc(56px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); z-index: 30;
@@ -239,6 +246,6 @@ html[data-intro-seen] .intro { display: none; }
 .intro-hint { position: absolute; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom)); text-align: center; margin: 0; font: 500 13px var(--font); opacity: 0; z-index: 30; pointer-events: none; transition: opacity .6s ease .3s; }
 .intro.ready .intro-hint { opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
-  .intro-word text { stroke-dashoffset: 0; fill-opacity: 1; }
+  .intro-word path { stroke-dashoffset: 0; }
   .intro-tag { opacity: .85; }
 }

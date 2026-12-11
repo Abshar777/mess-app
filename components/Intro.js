@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 // Icons can be dragged and thrown; they bounce off the edges and slow down.
 // Icons: Microsoft Fluent Emoji 3D (MIT), see public/intro/LICENSE.txt.
 
-const FOODS = ['cooked-rice', 'curry-rice', 'flatbread', 'hot-beverage', 'cooking', 'banana', 'tomato',
-  'onion', 'glass-of-milk', 'poultry-leg', 'red-apple', 'steaming-bowl', 'carrot', 'hot-pepper'];
+const FOODS = ['stuffed-flatbread', 'falafel', 'pot-of-food', 'curry-rice', 'hot-beverage', 'cooked-rice', 'flatbread',
+  'dumpling', 'teacup-without-handle', 'cooking', 'poultry-leg', 'steaming-bowl', 'banana', 'red-apple'];
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -23,7 +23,7 @@ export default function Intro() {
     if (sessionStorage.getItem('introSeen')) { setPhase('gone'); return; }
     document.body.style.overflow = 'hidden';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const t = setTimeout(() => setPhase((p) => (p === 'play' ? 'ready' : p)), reduced ? 600 : 2300);
+    const t = setTimeout(() => setPhase((p) => (p === 'play' ? 'ready' : p)), reduced ? 600 : 2700);
     return () => clearTimeout(t);
   }, []);
 
@@ -35,7 +35,7 @@ export default function Intro() {
     const W = box.clientWidth, H = box.clientHeight;
     bodies.current = FOODS.map((_, i) => {
       const depth = rand(0.55, 1); // nearer = bigger, sharper, faster
-      const size = Math.round((W < 500 ? 64 : 84) * (0.7 + depth * 0.6));
+      const size = Math.round((W < 500 ? 46 : 60) * (0.7 + depth * 0.6));
       return {
         x: rand(0, W - size), y: rand(0, H - size), size, depth,
         vx: rand(-0.35, 0.35) * depth, vy: rand(-0.35, 0.35) * depth,
@@ -47,7 +47,6 @@ export default function Intro() {
       if (!el) return;
       el.style.width = `${b.size}px`;
       el.style.zIndex = String(Math.round(b.depth * 10));
-      el.style.setProperty('--blur', `${((1 - b.depth) * 2.2).toFixed(2)}px`);
     });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf, last = performance.now();
@@ -114,14 +113,22 @@ export default function Intro() {
   return (
     <div ref={root} className={`intro ${phase}`} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-label="Welcome to Mess">
       {FOODS.map((f, i) => (
-        <img key={f} ref={(el) => (els.current[i] = el)} src={`/intro/${f}.png`} alt="" draggable={false}
+        <img key={f} ref={(el) => (els.current[i] = el)} src={`/intro/${f}.webp`} alt="" draggable={false}
           className="food" onPointerDown={onDown(i)}
           style={{ '--d': `${300 + i * 70}ms` }} />
       ))}
 
       <div className="intro-center">
-        <svg className="intro-word" viewBox="0 0 520 170" role="img" aria-label="Mess">
-          <text x="50%" y="128" textAnchor="middle">Mess</text>
+        <svg className="intro-word" viewBox="0 0 520 220" role="img" aria-label="Mess">
+          {/* One continuous pen stroke, written left to right. */}
+          <path pathLength="1" d="M28 178 C48 168 60 120 72 70 C78 48 92 50 90 78 C88 110 80 150 78 172
+            C90 120 104 70 122 62 C140 56 140 90 136 120 C133 145 130 160 130 172
+            C142 120 158 70 178 64 C198 58 196 95 192 125 C188 150 190 172 206 172
+            C222 172 236 160 246 150 C270 140 286 122 278 108 C270 96 246 104 240 128
+            C234 152 252 176 276 172 C296 168 308 152 316 140 C322 128 326 112 330 104
+            C334 122 352 138 348 158 C344 176 318 178 310 166 C330 176 360 160 374 140
+            C380 128 384 112 388 104 C392 122 410 138 406 158 C402 176 376 178 368 166
+            C390 182 440 170 492 120" />
         </svg>
         <p className="intro-tag">Your mess, sorted every month</p>
       </div>
