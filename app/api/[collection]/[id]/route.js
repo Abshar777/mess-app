@@ -1,5 +1,6 @@
 import { connectDB } from '@/lib/db';
 import { checkPin } from '@/lib/auth';
+import { refreshAll } from '@/lib/revalidate';
 import { Deposit, Expense } from '@/lib/models';
 import { collections, pick, errorResponse } from '@/lib/collections';
 
@@ -14,6 +15,7 @@ export async function PATCH(req, { params }) {
     await connectDB();
     const doc = await c.model.findByIdAndUpdate(id, pick(await req.json(), c.fields), { new: true, runValidators: true });
     if (!doc) return Response.json({ error: 'Not found' }, { status: 404 });
+    refreshAll();
     return Response.json(doc);
   } catch (e) { return errorResponse(e); }
 }
@@ -31,6 +33,7 @@ export async function DELETE(req, { params }) {
     }
     const doc = await c.model.findByIdAndDelete(id);
     if (!doc) return Response.json({ error: 'Not found' }, { status: 404 });
+    refreshAll();
     return Response.json({ ok: true });
   } catch (e) { return errorResponse(e); }
 }

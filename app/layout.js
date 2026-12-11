@@ -1,6 +1,7 @@
 import './globals.css';
 import Nav from '@/components/Nav';
 import SWRegister from '@/components/SWRegister';
+import InstallHint from '@/components/InstallHint';
 
 export const metadata = {
   title: 'Mess',
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <main className="shell">{children}</main>
+        <InstallHint />
         <Nav />
         <SWRegister />
       </body>

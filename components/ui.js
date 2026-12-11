@@ -27,13 +27,14 @@ export function CountUp({ value, className }) {
     let raf;
     const tick = (t) => {
       const p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 4);
-      setShown(a + (b - a) * e);
+      setShown(p < 1 ? Math.round(a + (b - a) * e) : b); // land on the exact value
       if (p < 1) raf = requestAnimationFrame(tick); else from.current = b;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value]);
-  return <div className={className}>{money(Math.round(shown))}</div>;
+  const [cur, num] = money(shown).split('\u00a0');
+  return <div className={className}><span className="cur">{cur}</span>{num}</div>;
 }
 
 // iOS-style bottom sheet. It only closes from the ✕ button or by dragging the top part down.

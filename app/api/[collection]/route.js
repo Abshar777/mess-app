@@ -1,5 +1,6 @@
 import { connectDB } from '@/lib/db';
 import { checkPin } from '@/lib/auth';
+import { refreshAll } from '@/lib/revalidate';
 import { collections, pick, errorResponse } from '@/lib/collections';
 
 export const dynamic = 'force-dynamic';
@@ -22,6 +23,7 @@ export async function POST(req, { params }) {
   try {
     await connectDB();
     const doc = await c.model.create(pick(await req.json(), c.fields));
+    refreshAll();
     return Response.json(doc, { status: 201 });
   } catch (e) { return errorResponse(e); }
 }

@@ -9,9 +9,11 @@ export const TABS = [
   { href: '/months', label: 'History', I: Icon.history },
 ];
 
+export const tabIndex = (path) => (path.startsWith('/m/') ? 0 : Math.max(0, TABS.findIndex((t) => t.href === path)));
+
 export default function Nav() {
   const path = usePathname();
-  const idx = Math.max(0, TABS.findIndex((t) => t.href === path));
+  const idx = tabIndex(path);
   return (
     <nav className="tabbar" aria-label="Main">
       <span className="tab-glider" style={{ transform: `translateX(${idx * 100}%)` }} aria-hidden="true" />
