@@ -19,7 +19,7 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Hide the intro before first paint if it was already shown in this launch. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('introSeen'))document.documentElement.setAttribute('data-intro-seen','')}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{var h=document.documentElement;h.classList.add('rd-boot');if(sessionStorage.getItem('introSeen'))h.setAttribute('data-intro-seen','')}catch(e){}" }} />
       </head>
       <body>
         <Intro />

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { RollingNumber } from '@/components/ui';
 import { money } from '@/lib/client';
 
 const label = (m) => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleString('en-GB', { month: 'long', year: 'numeric' }); };
@@ -24,7 +25,7 @@ export default function Months({ list }) {
                 <Link className="cell mcell" key={m.month} href={`/m/${m.month}`}>
                   <span className="av">{abbr(m.month)}</span>
                   <div className="body"><div className="t">{label(m.month)}</div><div className="s">In {money(m.deposited)} · Out {money(m.spent)}</div></div>
-                  <span className={`pill ${left < 0 ? 'neg' : 'pos'}`}>{money(left)}</span>
+                  <span className={`pill ${left < 0 ? 'neg' : 'pos'}`}><RollingNumber quick value={left} /></span>
                   <span className="chev">›</span>
                 </Link>
               );

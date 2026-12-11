@@ -249,3 +249,18 @@ html[data-intro-seen] .intro { display: none; }
   .intro-word path { stroke-dashoffset: 0; }
   .intro-tag { opacity: .85; }
 }
+
+/* rolling digits */
+.rn { display: inline; font-variant-numeric: tabular-nums; white-space: nowrap; }
+div.rn { display: block; }
+.rn-in { display: inline; }
+.rn .cur { margin-right: .25em; }
+/* A hidden copy of the digit sets width and baseline; the strip rolls on top, clipped without overflow so the baseline stays true. */
+.rd { position: relative; display: inline-block; line-height: 1.15em; clip-path: inset(0 -2px); }
+.rd-ghost { visibility: hidden; }
+.rd-strip { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; transition: transform .9s cubic-bezier(.2,.85,.25,1.06); will-change: transform; }
+.rd-strip > span { display: block; height: 1.15em; line-height: 1.15em; text-align: center; }
+.rn.quick .rd-strip { transition-duration: .6s; }
+.rn-sep { display: inline-block; }
+.rd-boot .rd-strip { transform: translateY(0) !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .rd-strip { transition: none !important; } }

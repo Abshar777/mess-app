@@ -105,6 +105,7 @@ export default function Intro() {
     if (phase === 'leaving') return;
     sessionStorage.setItem('introSeen', '1');
     setPhase('leaving');
+    setTimeout(() => window.dispatchEvent(new Event('intro:done')), 450);
     setTimeout(() => { document.body.style.overflow = ''; setPhase('gone'); }, 900);
   };
 

@@ -19,23 +19,52 @@ export const colorFor = (s = '') => COLORS[[...s].reduce((a, c) => a + c.charCod
 export const initials = (s = '') => s.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || '?';
 export const Avatar = ({ name, sm }) => <span className={`av ${sm ? 'sm' : ''}`} style={{ background: colorFor(name) }}>{initials(name)}</span>;
 
-export function CountUp({ value, className }) {
-  const [shown, setShown] = useState(0);
-  const from = useRef(0);
-  useEffect(() => {
-    const start = performance.now(), a = from.current, b = value, dur = 800;
-    let raf;
-    const tick = (t) => {
-      const p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 4);
-      setShown(p < 1 ? Math.round(a + (b - a) * e) : b); // land on the exact value
-      if (p < 1) raf = requestAnimationFrame(tick); else from.current = b;
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
-  const [cur, num] = money(shown).split('\u00a0');
-  return <div className={className}><span className="cur">{cur}</span>{num}</div>;
+// On the first page load every amount starts at 0 and rolls up once. The html element
+// carries `rd-boot` until then (set in layout before paint, so the first frame shows zeros).
+// After that, a number only rolls when its value changes; tab switches show it at rest.
+let bootStarted = false;
+function releaseBoot() {
+  if (bootStarted || typeof document === 'undefined') return;
+  bootStarted = true;
+  const html = document.documentElement;
+  if (!html.classList.contains('rd-boot')) return;
+  const go = () => requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove('rd-boot')));
+  const intro = document.querySelector('.intro');
+  if (intro && !html.hasAttribute('data-intro-seen')) window.addEventListener('intro:done', go, { once: true });
+  else go();
 }
+
+// Stopwatch-style digits: each digit rolls on its own strip; commas, sign and AED stay put.
+export function RollingNumber({ value, prefix = '', className = '', quick, as: Tag = 'span' }) {
+  useEffect(releaseBoot, []);
+  const text = prefix + money(value);
+  const [cur, num] = text.includes(' ') ? [text.slice(0, text.indexOf(' ')), text.slice(text.indexOf(' ') + 1)] : ['', text];
+  const chars = [...num];
+  let digitsSeen = 0;
+  return (
+    <Tag className={`rn ${quick ? 'quick' : ''} ${className}`} aria-label={text.replace(' ', ' ')}>
+      <span aria-hidden="true" className="rn-in">
+        {cur && <span className="cur">{cur}</span>}
+        {chars.map((c, i) => {
+          const fromRight = chars.length - i; // stable key: place value, so units stay units
+          if (c < '0' || c > '9') return <span key={`s${fromRight}`} className="rn-sep">{c}</span>;
+          const order = digitsSeen++;
+          return (
+            <span key={`d${fromRight}`} className="rd">
+              <span className="rd-ghost">{c}</span>
+              <span className="rd-strip" style={{ transform: `translateY(${-Number(c) * 10}%)`, transitionDelay: `${order * 45}ms` }}>
+                {'0123456789'.split('').map((d) => <span key={d}>{d}</span>)}
+              </span>
+            </span>
+          );
+        })}
+      </span>
+    </Tag>
+  );
+}
+
+// Kept for older imports: the balance card now uses RollingNumber too.
+export const CountUp = ({ value, className }) => <RollingNumber value={value} className={className} as="div" />;
 
 // iOS-style bottom sheet. It only closes from the ✕ button or by dragging the top part down.
 export function Sheet({ title, onClose, children }) {

@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { money, send, shiftMonth } from '@/lib/client';
-import { Avatar, Busy, CountUp, Icon, Sheet } from '@/components/ui';
+import { send, shiftMonth } from '@/lib/client';
+import { Avatar, Busy, CountUp, Icon, RollingNumber, Sheet } from '@/components/ui';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
@@ -74,10 +74,10 @@ export default function Dashboard({ month, data, people }) {
         <div className="lbl">Balance · {monthLong(month)}</div>
         <CountUp value={data.balance} className={`amt ${data.balance < 0 ? 'neg' : ''}`} />
         <div className="bar"><i className={used > 1 ? 'over' : ''} style={{ width: `${Math.min(100, used * 100)}%` }} /></div>
-        <div className="meta"><span>{Math.round(used * 100)}% spent</span><span>{money(data.share)} per person</span></div>
+        <div className="meta"><span>{Math.round(used * 100)}% spent</span><span><RollingNumber quick value={data.share} /> per person</span></div>
         <div className="split">
-          <div><small>Deposited</small><b>{money(data.totalDeposit)}</b></div>
-          <div><small>Spent</small><b>{money(data.totalSpent)}</b></div>
+          <div><small>Deposited</small><b><RollingNumber value={data.totalDeposit} /></b></div>
+          <div><small>Spent</small><b><RollingNumber value={data.totalSpent} /></b></div>
         </div>
       </section>
 
@@ -97,9 +97,9 @@ export default function Dashboard({ month, data, people }) {
             {data.members.map((m) => (
               <button className="cell" key={m.id} onClick={() => setPerson(m)}>
                 <Avatar name={m.name} />
-                <div className="body"><div className="t">{m.name}</div><div className="s">Paid {money(m.deposit)}</div></div>
+                <div className="body"><div className="t">{m.name}</div><div className="s">Paid <RollingNumber quick value={m.deposit} /></div></div>
                 <span className={`pill ${m.due < 0 ? 'neg' : m.due > 0 ? 'pos' : 'zero'}`}>
-                  {m.due < 0 ? `Owes ${money(-m.due)}` : m.due > 0 ? `Gets ${money(m.due)}` : 'Settled'}
+                  {m.due < 0 ? <>Owes <RollingNumber quick value={-m.due} /></> : m.due > 0 ? <>Gets <RollingNumber quick value={m.due} /></> : 'Settled'}
                 </span>
               </button>
             ))}
@@ -119,7 +119,7 @@ export default function Dashboard({ month, data, people }) {
                 <button className="cell" key={x.kind + x.id} onClick={() => setPicked(x)}>
                   {x.kind === 'in' ? <Avatar name={x.title} /> : <span className="ticon out"><Icon.bag size={20} /></span>}
                   <div className="body"><div className="t">{x.title}</div><div className="s">{x.who}</div></div>
-                  <div className={`v ${x.kind}`}>{x.kind === 'in' ? '+' : '−'}{money(x.amount)}</div>
+                  <div className={`v ${x.kind}`}><RollingNumber quick prefix={x.kind === 'in' ? '+' : '−'} value={x.amount} /></div>
                 </button>
               ))}
             </div>
@@ -152,7 +152,7 @@ export default function Dashboard({ month, data, people }) {
           <div className="detail-top">
             {picked.kind === 'in' ? <div className="center"><Avatar name={picked.title} /></div>
               : <span className="ticon out"><Icon.bag size={26} /></span>}
-            <div className={`big ${picked.kind}`}>{picked.kind === 'in' ? '+' : '−'}{money(picked.amount)}</div>
+            <div className={`big ${picked.kind}`}><RollingNumber prefix={picked.kind === 'in' ? '+' : '−'} value={picked.amount} /></div>
             <div className="what">{picked.title}</div>
             <div className="when">{new Date(picked.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
           </div>
@@ -172,12 +172,12 @@ export default function Dashboard({ month, data, people }) {
         <Sheet title={person.name} onClose={() => setPerson(null)}>
           <div className="detail-top">
             <div className="center"><Avatar name={person.name} /></div>
-            <div className="big" style={{ color: person.due < 0 ? 'var(--red)' : 'var(--green)' }}>{person.due > 0 ? '+' : ''}{money(person.due)}</div>
+            <div className="big" style={{ color: person.due < 0 ? 'var(--red)' : 'var(--green)' }}><RollingNumber prefix={person.due > 0 ? '+' : ''} value={person.due} /></div>
             <div className="when">{person.due < 0 ? 'Still needs to pay' : person.due > 0 ? 'Will get this back' : 'All settled'} for {monthLong(month)}</div>
           </div>
           <div className="group">
-            <div className="kv"><span>Deposited</span><b>{money(person.deposit)}</b></div>
-            <div className="kv"><span>Share of spending</span><b>{money(person.share)}</b></div>
+            <div className="kv"><span>Deposited</span><b><RollingNumber quick value={person.deposit} /></b></div>
+            <div className="kv"><span>Share of spending</span><b><RollingNumber quick value={person.share} /></b></div>
           </div>
           <div className="btn-row one">
             <button className="btn blue" onClick={() => { const id = person.id; setPerson(null); openForm('deposit', id); }}>Add money from {person.name.split(' ')[0]}</button>
