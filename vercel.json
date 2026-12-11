@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["dxb1"],
+  "regions": ["bom1"],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/(icon-192.png|icon-512.png|icon.svg)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }

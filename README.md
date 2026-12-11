@@ -16,7 +16,7 @@ Built with Next.js 15 (App Router), MongoDB (Mongoose) and a service worker so i
 - Due = deposit − share. A minus means the person still needs to pay.
 
 ## Deploy to Vercel
-1. **Database:** create a free MongoDB Atlas cluster (M0), ideally in the UAE (`me-central-1`) or Bahrain (`me-south-1`) to sit near the Vercel Dubai region (`dxb1`) in `vercel.json`. If your Vercel plan can't use `dxb1`, change it to `bom1` (Mumbai) or remove the line.
+1. **Database:** create a free MongoDB Atlas cluster (M0), ideally in Mumbai (`ap-south-1`) to sit next to the Vercel region (`bom1`, Mumbai) in `vercel.json`. Vercel's Dubai region (`dxb1`) isn't available for deployments, and Mumbai is the closest one to the UAE.
    In Atlas → Network Access, allow `0.0.0.0/0` (Vercel has no fixed IPs). Copy the connection string and add a database name, e.g. `.../mess-app?retryWrites=true&w=majority`.
 2. **Project:** either
    - push this repo to GitHub and import it at vercel.com/new (deploys on every push), or
