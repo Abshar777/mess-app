@@ -264,3 +264,45 @@ div.rn { display: block; }
 .rn-sep { display: inline-block; }
 .rd-boot .rd-strip { transform: translateY(0) !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .rd-strip { transition: none !important; } }
+
+/* activity page */
+.link-btn { background: none; border: 0; color: var(--blue); font: 500 16px var(--font); cursor: pointer; padding: 6px 0; }
+.searchbar { display: flex; align-items: center; gap: 8px; background: rgba(118,118,128,.12); border-radius: 12px; padding: 0 10px; height: 40px; color: var(--label-2); }
+.searchbar input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 16px var(--font); color: var(--label); }
+.searchbar input::-webkit-search-cancel-button { display: none; }
+.searchbar .x { border: 0; background: var(--label-3); color: #fff; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: rgba(118,118,128,.12); border-radius: 10px; padding: 2px; margin-top: 12px; }
+.seg button { border: 0; background: none; height: 32px; border-radius: 8px; font: 500 14px var(--font); color: var(--label); cursor: pointer; transition: background .2s, box-shadow .2s; }
+.seg button.on { background: var(--card); font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.04); }
+.chips { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 34px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--card); color: var(--label); font: 500 14px var(--font); cursor: pointer; box-shadow: 0 0 0 .5px var(--sep); }
+.chip.on { background: var(--blue); color: #fff; box-shadow: none; }
+.chip .caret { opacity: .7; margin-left: -1px; }
+.totals-line { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--label-2); padding: 14px 4px 0; }
+.totals-line .in { color: var(--green); font-weight: 600; }
+.totals-line .out { color: var(--red); font-weight: 600; }
+.cell.opt .tick { color: var(--blue); font-weight: 700; }
+.sheet-scroll { max-height: 60vh; overflow-y: auto; }
+.list-end { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 22px 0 8px; font-size: 13px; color: var(--label-2); min-height: 60px; }
+.spin.dark { border-color: rgba(0,0,0,.15); border-top-color: var(--label-2); }
+.cell.skel .body { display: grid; gap: 6px; }
+.sk-av, .sk-l, .sk-s { display: block; background: linear-gradient(90deg, var(--fill) 25%, rgba(118,118,128,.2) 50%, var(--fill) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: 6px; }
+.sk-av { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.sk-l { height: 13px; width: 55%; } .sk-s { height: 11px; width: 35%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.see-all { display: block; text-align: center; padding: 13px; font: 500 16px var(--font); color: var(--blue); background: var(--card); border-radius: var(--r-card); margin-top: 10px; text-decoration: none; }
+
+/* type tabs on Activity: icon, label, count; a sliding coloured highlight */
+.type-tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 12px; padding: 4px;
+  background: var(--card); border-radius: 18px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 0 0 .5px var(--sep); --tc: var(--blue); --tb: rgba(0,112,224,.1); }
+.type-tabs.t-out { --tc: var(--red); --tb: var(--red-soft); }
+.type-tabs.t-in { --tc: var(--green); --tb: var(--green-soft); }
+.tt-glider { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 14px; background: var(--tb);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 18%, transparent); transition: transform .45s cubic-bezier(.34,1.4,.5,1), background .3s, box-shadow .3s; }
+.tt { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 40px; padding: 6px 4px; border: 0; background: none; border-radius: 14px; cursor: pointer; color: var(--label-2);
+  font: 500 15px var(--font); transition: color .25s, transform .15s; -webkit-tap-highlight-color: transparent; }
+.tt:active { transform: scale(.95); }
+.tt.on { color: var(--tc); font-weight: 600; }
+.tt-l { line-height: 1.1; }
+@media (prefers-reduced-motion: reduce) { .tt-glider { transition: none; } }

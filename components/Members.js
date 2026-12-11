@@ -25,6 +25,7 @@ export default function Members({ list: initialData }) {
       if (qc.isMutating() > 1) return; // wait for the last save in a quick run
       qc.invalidateQueries({ queryKey: ['members'] });
       qc.invalidateQueries({ queryKey: ['month'] }); // who is in each month's split may change
+      qc.invalidateQueries({ queryKey: ['entries'] });
       router.refresh();
     },
   });

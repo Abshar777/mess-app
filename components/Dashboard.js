@@ -56,6 +56,7 @@ export default function Dashboard({ month, data: initialData, members: initialMe
       if (qc.isMutating() > 1) return;
       qc.invalidateQueries({ queryKey: ['month'] });
       qc.invalidateQueries({ queryKey: ['months'] });
+      qc.invalidateQueries({ queryKey: ['entries'] });
       router.refresh();
     },
   });
@@ -93,7 +94,7 @@ export default function Dashboard({ month, data: initialData, members: initialMe
       ...data.deposits.map((d) => ({ ...d, kind: 'in', title: d.memberName, who: d.note || 'Deposit' })),
     ].sort((a, b) => new Date(b.date) - new Date(a.date));
     const groups = [];
-    for (const x of all) {
+    for (const x of all.slice(0, 5)) { // latest 5 here; the Activity page has everything
       const k = new Date(x.date).toDateString(), last = groups[groups.length - 1];
       if (last && last.k === k) last.items.push(x); else groups.push({ k, date: x.date, items: [x] });
     }
@@ -180,6 +181,7 @@ export default function Dashboard({ month, data: initialData, members: initialMe
             </div>
           </div>
         ))}
+        {data.deposits.length + data.expenses.length > 0 && <Link className="see-all" href="/activity">See all activity</Link>}
       </section>
 
       {sheet === 'pick' && (

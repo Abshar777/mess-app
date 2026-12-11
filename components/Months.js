@@ -15,6 +15,7 @@ export default function Months({ list: initialData }) {
     <>
       <div className="topbar"><span className="hello">{list.length} months</span></div>
       <h1 className="large-title">History</h1>
+      <Link className="see-all" href="/activity" style={{ marginTop: 0, marginBottom: 6 }}>Search all entries</Link>
       {list.length === 0 ? (
         <div className="empty"><b>No history yet</b>Past months will appear here.</div>
       ) : Object.keys(byYear).sort().reverse().map((y) => (
